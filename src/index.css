@@ -1,13 +1,130 @@
 @import "tailwindcss";
 
-body {
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@font-face {
+  font-family: 'Aspekta';
+  src: url('./assets/fonts/AspektaVF.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
+@theme {
+  --font-sans: 'Aspekta', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif;
+  --color-ink: #232318;
+  --color-muted: #695a44;
+  --color-pine: #4f5f43;
+  --color-moss: #695a44;
+  --color-sand: #f1e9df;
+  --color-blush: #c9b096;
+  --color-gold: #ab9777;
+  --color-line: #e2d6c7;
+}
+
+@layer base {
+  /* Everything is sized in rem, so the whole page scales up on large screens. */
+  html {
+    font-size: clamp(16px, 10px + 0.4167vw, 19px);
+  }
+
+  body {
+    color: var(--color-ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 3px;
+  }
+}
+
+.glass {
+  background: rgb(201 176 150 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(20px);
+}
+
+.gradient-text {
+  color: transparent;
+  background: linear-gradient(90deg, var(--color-pine) 35%, #8f7f66 95%);
+  background-clip: text;
+}
+
+/* Hidden states apply only when the visitor hasn't asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    transition-delay: calc(var(--i) * var(--step));
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(2.5rem);
+    transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--delay, 0s);
+  }
+
+  .in-view .word,
+  .reveal.in-view {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Slow camera push over the hero photo */
+  .camera {
+    animation: camera 32s ease-in-out infinite alternate;
+  }
+
+  .hero-in {
+    animation: fade 1.2s ease-out both;
+  }
+
+  .bubble {
+    animation: float var(--time, 14s) ease-in-out infinite alternate;
+  }
+
+  .stream-band {
+    animation: stream var(--time, 18s) ease-in-out infinite alternate;
+  }
+
+  /* Panels start narrow and widen as they scroll into view. Browsers without
+     scroll-driven animations simply show them at full width. */
+  @supports (animation-timeline: view()) {
+    .grow {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes camera {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.2) translate(-3%, 2%); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes float {
+  from { transform: translate(0, 2rem); }
+  to { transform: translate(3rem, -4rem); }
+}
+
+@keyframes stream {
+  from { transform: translateX(-7%); }
+  to { transform: translate(7%, -3%); }
+}
+
+@keyframes grow {
+  from { transform: scale(0.82); }
+  to { transform: none; }
 }

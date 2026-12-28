@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 22 * * 1-5' # refresh the headlines each weekday evening, New York time
 
 jobs:
   build:
@@ -21,6 +23,20 @@ jobs:
 
       - name: Install dependencies
         uses: bahmutov/npm-install@v1
+
+      - name: Cache translation model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: qwen3-4b-q4-k-m
+
+      # The site still builds if this fails; it then shows the TradingView feed.
+      - name: Fetch and translate headlines
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          npm install --no-save node-llama-cpp@3.22.5
+          node scripts/fetch-news.mjs
 
       - name: Build project
         run: npm run build

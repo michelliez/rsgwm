@@ -1,262 +1,137 @@
 // pages/Contact.jsx
 import React, { useState } from 'react';
-import { Send, CheckCircle, MapPin, Phone, Mail } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle } from 'lucide-react';
 import { translations } from '../translations';
+import { photos } from '../photos';
 import wechatQR from '../assets/wechat-qr.jpeg';
+import { PageHero, Section } from '../components/ui';
+import { Heading } from '../components/motion';
+
+const emptyForm = { name: '', email: '', phone: '', message: '' };
+const inputStyle = 'mt-2 block w-full rounded-xl border border-[#8f7f66] bg-white px-4 py-3 text-base placeholder:text-[#695a44] focus:border-moss focus:outline-2 focus:outline-moss';
 
 export default function Contact({ language }) {
   const t = translations[language];
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
+  const tr = (en, zh) => language === 'en' ? en : zh;
+  const [formData, setFormData] = useState(emptyForm);
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const subject = `Contact from ${formData.name}`;
-    const body = `Name: ${formData.name}%0D%0AEmail: ${formData.email}%0D%0APhone: ${formData.phone}%0D%0A%0D%0AMessage:%0D%0A${formData.message}`;
-    window.location.href = `mailto:${t.contact.emailaddr}?subject=${subject}&body=${body}`;
+    const body = `Name: ${formData.name}\r\nEmail: ${formData.email}\r\nPhone: ${formData.phone}\r\n\r\nMessage:\r\n${formData.message}`;
+    window.location.href = `mailto:${t.contact.emailaddr}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setFormSubmitted(true);
     setTimeout(() => {
       setFormSubmitted(false);
-      setFormData({ name: '', email: '', phone: '', message: '' });
+      setFormData(emptyForm);
     }, 5000);
   };
 
+  const field = (name) => ({
+    name,
+    value: formData[name],
+    onChange: (e) => setFormData({ ...formData, [name]: e.target.value }),
+    className: inputStyle
+  });
+  const required = <span className="text-red-700">*</span>;
+
+  const offices = [
+    [t.contact.ny1, t.contact.ny1address, t.contact.ny1city],
+    [t.contact.ny2, t.contact.ny2address, t.contact.ny2city],
+    [t.contact.nj, t.contact.njaddress, t.contact.njcity]
+  ];
+
   return (
-    <div className="pt-24">
-      {/* Hero Section */}
-      <section 
-        className="relative bg-cover bg-center py-20 border-b border-gray-200"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), url('https://images.unsplash.com/photo-1423666639041-f56000c27a9a?q=80&w=2074')`,
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-5xl font-serif font-bold text-gray-900 mb-6">{t.contact.title}</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            {t.contact.subtitle}
-          </p>
-        </div>
-      </section>
+    <>
+      <PageHero photo={photos.meeting} title={t.contact.title}>{t.contact.subtitle}</PageHero>
 
-      {/* Contact Form & Office Info */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12">
-            {/* Contact Form */}
-            <div>
-              <h2 className="text-3xl font-serif font-bold text-gray-900 mb-6">
-                {language === 'en' ? 'Send Us a Message' : '给我们留言'}
-              </h2>
-              
-              {formSubmitted && (
-                <div className="mb-6 p-4 bg-green-50 border-2 border-green-200 rounded-lg flex items-center gap-3">
-                  <CheckCircle className="w-6 h-6 text-green-700" />
-                  <p className="text-green-800 font-medium">{t.contact.success}</p>
-                </div>
-              )}
+      <Section className="grid gap-14 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <div className="rounded-3xl bg-sand p-6 md:p-10">
+          <Heading className="mb-8 text-[2rem] md:text-[2.5rem]">{tr('Send Us a Message', '给我们留言')}</Heading>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    {t.contact.name} <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"
-                    placeholder={language === 'en' ? 'John Doe' : '张三'}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    {t.contact.email} <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"
-                    placeholder="john@example.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    {t.contact.phone}
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all"
-                    placeholder="+1 (212) 555-0100"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    {t.contact.message} <span className="text-red-600">*</span>
-                  </label>
-                  <textarea
-                    rows={5}
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                    className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-green-600 focus:border-transparent outline-none transition-all resize-none"
-                    placeholder={language === 'en' ? 'Tell us about your wealth management needs...' : '告诉我们您的财富管理需求...'}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full px-8 py-4 bg-green-600 text-white rounded hover:bg-green-700 transition-all font-medium flex items-center justify-center gap-2 shadow-lg"
-                >
-                  <Send className="w-5 h-5" />
-                  {t.contact.submit}
-                </button>
-              </form>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <label className="block font-medium">
+              {t.contact.name} {required}
+              <input type="text" required autoComplete="name" placeholder={tr('John Doe', '张三')} {...field('name')} />
+            </label>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block font-medium">
+                {t.contact.email} {required}
+                <input type="email" required autoComplete="email" placeholder="john@example.com" {...field('email')} />
+              </label>
+              <label className="block font-medium">
+                {t.contact.phone}
+                <input type="tel" autoComplete="tel" placeholder="+1 (212) 555-0100" {...field('phone')} />
+              </label>
             </div>
+            <label className="block font-medium">
+              {t.contact.message} {required}
+              <textarea rows={6} required placeholder={tr('Tell us about your wealth management needs...', '告诉我们您的财富管理需求...')} {...field('message')} />
+            </label>
+            <button type="submit" className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-pine px-7 font-medium text-white transition-colors hover:bg-moss">
+              {t.contact.submit}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
 
-            {/* Office Locations */}
-            <div>
-              <h2 className="text-3xl font-serif font-bold text-gray-900 mb-6">
-                {t.contact.office}
-              </h2>
-              <div className="space-y-6">
-                {/* NY Manhattan Office */}
-                <div className="border border-gray-200 rounded-lg p-6 hover:border-green-600 transition-all">
-                  <h3 className="font-bold text-lg text-gray-900 mb-3">{t.contact.ny1}</h3>
-                  <div className="space-y-2">
-                    <div className="flex items-start gap-2 text-gray-600">
-                      <MapPin className="w-4 h-4 text-green-700 mt-1 flex-shrink-0" />
-                      <div className="text-sm">
-                        <p>{t.contact.ny1address}</p>
-                        <p>{t.contact.ny1city}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Phone className="w-4 h-4 text-green-700 flex-shrink-0" />
-                      <p className="text-sm">{t.contact.njphone}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* NY Irvington Office */}
-                <div className="border border-gray-200 rounded-lg p-6 hover:border-green-600 transition-all">
-                  <h3 className="font-bold text-lg text-gray-900 mb-3">{t.contact.ny2}</h3>
-                  <div className="space-y-2">
-                    <div className="flex items-start gap-2 text-gray-600">
-                      <MapPin className="w-4 h-4 text-green-700 mt-1 flex-shrink-0" />
-                      <div className="text-sm">
-                        <p>{t.contact.ny2address}</p>
-                        <p>{t.contact.ny2city}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Phone className="w-4 h-4 text-green-700 flex-shrink-0" />
-                      <p className="text-sm">{t.contact.njphone}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* NJ Office */}
-                <div className="border border-gray-200 rounded-lg p-6 hover:border-green-600 transition-all">
-                  <h3 className="font-bold text-lg text-gray-900 mb-3">{t.contact.nj}</h3>
-                  <div className="space-y-2">
-                    <div className="flex items-start gap-2 text-gray-600">
-                      <MapPin className="w-4 h-4 text-green-700 mt-1 flex-shrink-0" />
-                      <div className="text-sm">
-                        <p>{t.contact.njaddress}</p>
-                        <p>{t.contact.njcity}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Phone className="w-4 h-4 text-green-700 flex-shrink-0" />
-                      <p className="text-sm">{t.contact.njphone}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Email & Website */}
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Mail className="w-5 h-5 text-green-700 flex-shrink-0" />
-                      <div>
-                        <p className="text-sm font-semibold text-gray-900">{language === 'en' ? 'Email' : '电子邮件'}</p>
-                        <p className="text-sm text-gray-600">{t.contact.emailaddr}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <svg className="w-5 h-5 text-green-700 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M10 0C4.477 0 0 4.477 0 10s4.477 10 10 10 10-4.477 10-10S15.523 0 10 0zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm1-13H9v6h2V5zm0 8H9v2h2v-2z"/>
-                      </svg>
-                      <div>
-                        <p className="text-sm font-semibold text-gray-900">{language === 'en' ? 'Website' : '网站'}</p>
-                        <p className="text-sm text-gray-600">{t.contact.website}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* WeChat Contact Section */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border border-gray-200 rounded-xl p-8">
-            <div className="text-center mb-6">
-              <h3 className="text-2xl font-serif font-bold text-gray-900 mb-2">
-                {language === 'en' ? 'Connect on WeChat' : '微信联系我们'}
-              </h3>
-              <p className="text-gray-600">
-                {language === 'en' ? 'Scan the QR code to add us on WeChat for instant communication' : '扫描二维码添加我们的微信，即时沟通'}
+          <div role="status">
+            {formSubmitted && (
+              <p className="mt-6 flex items-center gap-3 rounded-xl bg-white p-4 font-medium text-pine">
+                <CheckCircle className="h-5 w-5 shrink-0" />{t.contact.success}
               </p>
-            </div>
-            <div className="flex flex-col md:flex-row items-center justify-center gap-8">
-              <div className="text-center">
-                <div className="w-48 h-48 bg-white rounded-lg shadow-sm flex items-center justify-center mb-3 border border-gray-200 p-2">
-                  <img 
-                    src={wechatQR} 
-                    alt="WeChat QR Code" 
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <p className="text-sm font-semibold text-gray-900">
-                  {language === 'en' ? 'Official Account' : '官方账号'}
-                </p>
-              </div>
-              <div className="text-left max-w-md">
-                <h4 className="font-semibold text-gray-900 mb-3">
-                  {language === 'en' ? 'Why Use WeChat?' : '为什么使用微信？'}
-                </h4>
-                <ul className="space-y-2 text-sm text-gray-600">
-                  <li className="flex items-start">
-                    <span className="text-green-700 mr-2">✓</span>
-                    {language === 'en' ? 'Instant messaging with our advisors' : '与我们的顾问即时通讯'}
-                  </li>
-                  <li className="flex items-start">
-                    <span className="text-green-700 mr-2">✓</span>
-                    {language === 'en' ? 'Share documents securely' : '安全共享文件'}
-                  </li>
-                  <li className="flex items-start">
-                    <span className="text-green-700 mr-2">✓</span>
-                    {language === 'en' ? 'Voice and video call support' : '语音和视频通话支持'}
-                  </li>
-                  <li className="flex items-start">
-                    <span className="text-green-700 mr-2">✓</span>
-                    {language === 'en' ? 'Preferred by Chinese clients' : '中国客户首选'}
-                  </li>
-                </ul>
-              </div>
-            </div>
+            )}
           </div>
         </div>
-      </section>
-    </div>
+
+        <div>
+          <Heading className="mb-6 text-[2rem] md:text-[2.5rem]">{t.contact.office}</Heading>
+          {offices.map(([name, address, city]) => (
+            <div key={name} className="border-t border-line py-5">
+              <h3 className="text-xl">{name}</h3>
+              <p className="mt-2 leading-relaxed text-muted">{address}<br />{city}<br />{t.contact.njphone}</p>
+            </div>
+          ))}
+          <dl className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
+            <div>
+              <dt className="text-muted">{tr('Email', '电子邮件')}</dt>
+              <dd className="mt-1 text-lg"><a href={`mailto:${t.contact.emailaddr}`} className="hover:text-moss hover:underline">{t.contact.emailaddr}</a></dd>
+            </div>
+            <div>
+              <dt className="text-muted">{tr('Website', '网站')}</dt>
+              <dd className="mt-1 text-lg">{t.contact.website}</dd>
+            </div>
+          </dl>
+        </div>
+      </Section>
+
+      <div className="px-3 md:px-5">
+        <div className="rounded-3xl bg-pine text-white">
+          <Section className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
+            <div>
+              <Heading>{tr('Connect on WeChat', '微信联系我们')}</Heading>
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
+                {tr('Scan the QR code to add us on WeChat for instant communication', '扫描二维码添加我们的微信，即时沟通')}
+              </p>
+              <h3 className="mb-4 mt-10 text-xl">{tr('Why Use WeChat?', '为什么使用微信？')}</h3>
+              <ul className="grid gap-x-10 gap-y-3 text-white/90 lg:grid-cols-2">
+                {[
+                  tr('Instant messaging with our advisors', '与我们的顾问即时通讯'),
+                  tr('Share documents securely', '安全共享文件'),
+                  tr('Voice and video call support', '语音和视频通话支持'),
+                  tr('Preferred by Chinese clients', '中国客户首选')
+                ].map(item => (
+                  <li key={item} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0" />{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="w-fit text-center">
+              <img src={wechatQR} alt="WeChat QR Code" className="h-60 w-60 rounded-3xl bg-white object-contain p-4" />
+              <p className="mt-3">{tr('Official Account', '官方账号')}</p>
+            </div>
+          </Section>
+        </div>
+      </div>
+    </>
   );
 }
