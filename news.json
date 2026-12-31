@@ -1,5 +1,11 @@
 [
   {
+    "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+    "date": "2026-12-30T19:00:00.000Z",
+    "titleZh": "美联储联邦公开市场委员会2026年12月8-9日会议纪要"
+  },
+  {
     "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
     "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261229a.htm",
     "date": "2026-12-29T19:00:00.000Z",
@@ -40,11 +46,5 @@
     "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm",
     "date": "2026-12-01T21:00:00.000Z",
     "titleZh": "美联储敲定规则允许美国银行和信用合作社通过FedNow®服务利用中介机构转移资金"
-  },
-  {
-    "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
-    "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125b.htm",
-    "date": "2026-11-25T20:00:00.000Z",
-    "titleZh": "美国监管机构公布适用于消费者信贷和租赁交易的诚信贷款和消费者租赁规则的美元门槛"
   }
 ]
